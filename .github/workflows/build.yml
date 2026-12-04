@@ -28,6 +28,29 @@ on:
         required: false
         default: ""
         type: string
+      display_mode:
+        description: "表示方式"
+        required: true
+        default: "webview"
+        type: choice
+        options:
+          - webview
+          - chrome
+      enable_camera:
+        description: "WebView 内のカメラを有効化"
+        required: true
+        default: true
+        type: boolean
+      enable_microphone:
+        description: "WebView 内のマイクを有効化"
+        required: true
+        default: true
+        type: boolean
+      enable_location:
+        description: "WebView 内の位置情報を有効化"
+        required: true
+        default: true
+        type: boolean
 
 permissions:
   contents: read
@@ -70,9 +93,19 @@ jobs:
       - name: Grant Execute Permission
         run: chmod +x android/gradlew
 
-      - name: Build Debug APK
+      - name: Build Optimized APK
         working-directory: android
-        run: ./gradlew assembleDebug
+        env:
+          DISPLAY_MODE: ${{ inputs.display_mode }}
+          ENABLE_CAMERA: ${{ inputs.enable_camera }}
+          ENABLE_MICROPHONE: ${{ inputs.enable_microphone }}
+          ENABLE_LOCATION: ${{ inputs.enable_location }}
+        run: >-
+          ./gradlew assembleOptimized
+          "-PdisplayMode=$DISPLAY_MODE"
+          "-PenableCamera=$ENABLE_CAMERA"
+          "-PenableMicrophone=$ENABLE_MICROPHONE"
+          "-PenableLocation=$ENABLE_LOCATION"
 
       - name: Rename APK
         shell: bash
@@ -82,7 +115,7 @@ jobs:
         run: |
           safe_name=$(printf '%s' "$APP_NAME" | tr -cd '[:alnum:]_.-' | sed 's/^$/WebApp/')
           safe_package=$(printf '%s' "$PACKAGE_NAME" | tr -cd '[:alnum:]._-')
-          mv android/app/build/outputs/apk/debug/app-debug.apk "${safe_name}_${safe_package}.apk"
+          mv android/app/build/outputs/apk/optimized/app-optimized.apk "${safe_name}_${safe_package}.apk"
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4

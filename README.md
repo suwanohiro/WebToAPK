@@ -14,7 +14,8 @@
 
 1. リポジトリの **Actions** タブを開く。
 2. **Build WebView APK** ワークフローを選択する。
-3. `Run workflow` からアプリ名、パッケージ名、URL、フルスクリーン設定、必要ならアイコンを指定する。
+3. `Run workflow` からアプリ名、パッケージ名、URL、フルスクリーン設定、表示方式、
+   追加機能、必要ならアイコンを指定する。
 4. 完了後、実行詳細の Artifacts から APK をダウンロードする。
 
 ブラウザフォームからもビルドを開始できます。GitHub Pages を使う場合は、リポジトリの
@@ -28,14 +29,22 @@ Personal Access Token や GitHub API の応答は Service Worker のキャッシ
 
 ## 生成したアプリの操作と認証
 
+- ビルド時に `webview`（アプリ内表示）または `chrome`（Chrome Custom Tabs で起動）を
+  選択できます。WebView を選んだ APK には Chrome 互換モードのコードや依存関係を含めません。
+  Google ログイン時の外部ブラウザへの案内やパスキー対応は WebView の基本機能として残ります。
+- カメラ・マイク・位置情報はそれぞれ選択できます。無効にした機能の Android 権限と
+  不要なコードは、最適化ビルドから除外されます。3つとも無効にすると基本機能のみの
+  WebView をビルドできます。従来の動作を維持するため、選択肢の初期値はすべて有効です。
+  Chrome 側のサイト権限は Chrome が管理し、これらの WebView 用設定には依存しません。
 - 画面右上のメニューボタンからページの再読み込み、ブラウザで開く操作ができます。
   サイトが別ウィンドウを開いた場合は、メニューまたは戻る操作で閉じられます。
 - WebView 内の HTTPS サイトがカメラ・マイク・位置情報を要求すると、要求元を表示して
   確認し、続けて必要な Android 権限を要求します。許可しない場合はサイトに渡しません。
   位置情報は端末側の位置情報設定にも依存します。
 - Android WebView は Chrome と同じ Web API をすべて提供していません。Web NFC や
-  Web Push 通知など Chrome 側の機能が必要な場合は、メニューの「Chrome 互換モードで開く」を
-  利用してください。メニューから次回以降の Chrome 互換モード起動も設定できます。
+  Web Push 通知など Chrome 側の機能が必要な場合は、ビルド時に `chrome` を選択してください。
+  この APK は Chrome で起動し、閉じると WebView に戻ります。WebView のメニューから次回以降の
+  Chrome 起動を切り替えることもできます。ネイティブ NFC ブリッジや WebView の Web Push は未実装です。
   このモードはインストール済みの Google Chrome を Custom Tabs として開き、Chrome の
   Cookie・権限・対応 API を使用します。Chrome が無効または未インストールの場合は開けません。
   Chrome のツールバーが表示され、WebView のフルスクリーン設定は適用されません。
@@ -60,6 +69,11 @@ Personal Access Token や GitHub API の応答は Service Worker のキャッシ
   ブラウザと WebView の Cookie やログイン状態は共有されないため、ログイン後も
   ブラウザでサイトを利用してください。自動検出されないログイン方式ではメニューの
   「ブラウザで開く」を利用してください。
+
+Actions はコードを最適化した、デバッグ鍵で署名された APK を作成します。ローカルでビルドする場合は
+`assembleOptimized` に `-PdisplayMode=webview` または `-PdisplayMode=chrome` と、
+`-PenableCamera=false -PenableMicrophone=false -PenableLocation=false` のような設定を渡します。
+省略時は WebView と3機能有効です。削減できる容量は選択した機能や依存関係により異なります。
 
 ## 必要な設定
 

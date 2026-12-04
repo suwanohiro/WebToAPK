@@ -147,8 +147,10 @@ internal fun mediaPermissions(resources: List<String>): Map<String, String>? {
     val permissions = mutableMapOf<String, String>()
     for (resource in resources) {
         permissions[resource] = when (resource) {
-            PermissionRequest.RESOURCE_VIDEO_CAPTURE -> Manifest.permission.CAMERA
-            PermissionRequest.RESOURCE_AUDIO_CAPTURE -> Manifest.permission.RECORD_AUDIO
+            PermissionRequest.RESOURCE_VIDEO_CAPTURE ->
+                if (BuildConfig.ENABLE_CAMERA) Manifest.permission.CAMERA else return null
+            PermissionRequest.RESOURCE_AUDIO_CAPTURE ->
+                if (BuildConfig.ENABLE_MICROPHONE) Manifest.permission.RECORD_AUDIO else return null
             else -> return null
         }
     }

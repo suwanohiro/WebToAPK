@@ -68,6 +68,27 @@
       </label>
     </section>
 
+    <section class="card">
+      <h2>表示方式と追加機能</h2>
+      <label for="displayMode">表示方式</label>
+      <select id="displayMode">
+        <option value="webview">WebView（アプリ内表示）</option>
+        <option value="chrome">Google Chrome（Custom Tabs）</option>
+      </select>
+      <p class="hint">WebView にはパスキー対応と Google ログイン時のブラウザ案内を含みます。
+        Chrome では NFC や通知など、端末の Chrome が対応する機能を使えます。
+        Chrome のインストールが必要で、ツールバーが表示されます。</p>
+      <fieldset>
+        <legend>WebView 内で利用する追加機能</legend>
+        <label class="check"><input id="enableCamera" type="checkbox" checked> カメラ</label>
+        <label class="check"><input id="enableMicrophone" type="checkbox" checked> マイク</label>
+        <label class="check"><input id="enableLocation" type="checkbox" checked> 位置情報</label>
+      </fieldset>
+      <p class="hint">不要な機能はチェックを外すと、その Android 権限と使用しないコードが除外されます。
+        Chrome のサイト権限は Chrome 側で管理され、この設定は適用されません。
+        WebView 内のネイティブ NFC・Web Push・画面共有は未対応です。</p>
+    </section>
+
     <button id="submitButton" type="button">APKビルドを開始する</button>
     <div id="status" class="status" aria-live="polite"></div>
   </main>

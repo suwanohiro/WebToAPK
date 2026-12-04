@@ -14,6 +14,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -63,6 +64,7 @@ class WebPermissionPromptTest {
 
     @Test
     fun cameraRequiresSiteConsentEvenWhenAndroidPermissionIsGranted() {
+        assumeTrue(BuildConfig.ENABLE_CAMERA)
         shadowOf(activity.application).grantPermissions(Manifest.permission.CAMERA)
         val request = FakeRequest("https://example.com", PermissionRequest.RESOURCE_VIDEO_CAPTURE)
         handler.requestMedia(webView, request)
@@ -77,6 +79,7 @@ class WebPermissionPromptTest {
     @Suppress("DEPRECATION")
     @Test
     fun androidPermissionDenialIsReturnedToTheSite() {
+        assumeTrue(BuildConfig.ENABLE_MICROPHONE)
         shadowOf(activity.application).denyPermissions(Manifest.permission.RECORD_AUDIO)
         val request = FakeRequest("https://example.com", PermissionRequest.RESOURCE_AUDIO_CAPTURE)
         handler.requestMedia(webView, request)
@@ -96,6 +99,7 @@ class WebPermissionPromptTest {
 
     @Test
     fun cancellationDoesNotGrantAndAllowsAnotherRequest() {
+        assumeTrue(BuildConfig.ENABLE_CAMERA && BuildConfig.ENABLE_MICROPHONE)
         val first = FakeRequest("https://example.com", PermissionRequest.RESOURCE_VIDEO_CAPTURE)
         handler.requestMedia(webView, first)
         handler.cancel(first)
@@ -112,6 +116,7 @@ class WebPermissionPromptTest {
 
     @Test
     fun approximateLocationCanBeGrantedAfterSiteConsent() {
+        assumeTrue(BuildConfig.ENABLE_LOCATION)
         shadowOf(activity.application).grantPermissions(Manifest.permission.ACCESS_COARSE_LOCATION)
         var allowed = false
         handler.requestLocation(webView, "https://example.com") { _, allow, _ -> allowed = allow }
@@ -124,6 +129,7 @@ class WebPermissionPromptTest {
 
     @Test
     fun overlappingRequestsAreDeniedRatherThanGrantedToAnotherOrigin() {
+        assumeTrue(BuildConfig.ENABLE_CAMERA && BuildConfig.ENABLE_MICROPHONE)
         val first = FakeRequest("https://example.com", PermissionRequest.RESOURCE_VIDEO_CAPTURE)
         val second = FakeRequest("https://other.example", PermissionRequest.RESOURCE_AUDIO_CAPTURE)
         handler.requestMedia(webView, first)

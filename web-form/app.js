@@ -298,7 +298,11 @@ async function dispatchBuild() {
             package_name: packageName,
             target_url: $("targetUrl").value.trim(),
             fullscreen: $("fullscreen").checked,
-            icon_base64: iconBase64
+            icon_base64: iconBase64,
+            display_mode: $("displayMode").value,
+            enable_camera: $("enableCamera").checked,
+            enable_microphone: $("enableMicrophone").checked,
+            enable_location: $("enableLocation").checked
           }
         })
       }

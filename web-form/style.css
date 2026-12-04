@@ -14,7 +14,7 @@ h1 { margin-bottom: 20px; }
 summary { cursor: pointer; font-weight: 700; margin-bottom: 12px; }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 label { display: block; margin: 12px 0; font-weight: 600; }
-input[type="text"], input[type="password"], input[type="file"] {
+input[type="text"], input[type="password"], input[type="file"], select {
   width: 100%;
   margin-top: 6px;
   padding: 10px;
@@ -24,6 +24,8 @@ input[type="text"], input[type="password"], input[type="file"] {
   font: inherit;
 }
 .check { display: flex; align-items: center; gap: 8px; }
+fieldset { border: 1px solid #dce3ed; border-radius: 8px; margin: 16px 0; }
+legend { font-weight: 600; }
 .switch-row { justify-content: space-between; }
 .switch-row input { width: 44px; height: 24px; accent-color: #1a73e8; }
 .drop-zone { min-height: 150px; display: grid; place-items: center; border: 2px dashed #9aabc1; border-radius: 12px; background: #f8fafc; }

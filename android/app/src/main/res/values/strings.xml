@@ -1,4 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">WebApp</string>
+    <string name="browser_menu">ブラウザメニュー</string>
+    <string name="reload_page">再読み込み</string>
+    <string name="open_in_browser">ブラウザで開く</string>
+    <string name="close_window">ウィンドウを閉じる</string>
+    <string name="google_sign_in_title">Google ログイン</string>
+    <string name="google_sign_in_message">Google ログインはアプリ内の WebView では利用できません。ブラウザでこのページを開き、ログインを最初からやり直してください。ブラウザのログイン状態はアプリ内には引き継がれません。</string>
+    <string name="cancel">キャンセル</string>
+    <string name="no_browser">ブラウザを開けませんでした。</string>
+    <string name="no_app_for_link">このリンクを開けるアプリがありません。</string>
 </resources>

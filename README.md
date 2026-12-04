@@ -26,6 +26,28 @@ Personal Access Token や GitHub API の応答は Service Worker のキャッシ
 画像を選択した場合はそれを優先して WebP 圧縮し、Actions 上で Android 用 PNG に変換します。
 選択がない場合はページ内の favicon をActionsで探し、フォームにもプレビューします。取得できない場合は既定アイコンを使います。
 
+## 生成したアプリの操作と認証
+
+- 画面右上のメニューボタンからページの再読み込み、ブラウザで開く操作ができます。
+  サイトが別ウィンドウを開いた場合は、メニューまたは戻る操作で閉じられます。
+- パスキーは対応する Android System WebView と資格情報プロバイダ、および HTTPS のサイトが必要です。
+  サイトの所有者はログインドメインの `https://<ドメイン>/.well-known/assetlinks.json` に、
+  生成した APK のパッケージ名と署名証明書の SHA-256 指紋を登録してください。
+  `relation` には `delegate_permission/common.get_login_creds` を指定します。
+  詳細は [Android の公式手順](https://developer.android.com/identity/credential-manager/prerequisites)
+  を参照してください。WebView の条件付き UI（`mediation: "conditional"`）には対応していません。
+  サイト側を設定できない場合は WebView 内のパスキーを保証できません。
+- このワークフローはデバッグ署名 APK を生成します。GitHub Actions の実行ごとに署名鍵が
+  変わる場合があるため、各 APK の指紋を Android SDK の
+  `apksigner verify --print-certs <APK>` で確認してサイト側に登録する必要があります。
+  継続的な配布には、別途管理された固定の署名鍵を使ったビルドが必要です。
+- Google は WebView 内の OAuth ログインを許可していません。Google のログイン画面への
+  遷移を検出するとブラウザを開く案内が表示されます。ブラウザでサイトを開き、ログインを
+  最初からやり直してください。ブラウザでのリダイレクトはブラウザ内で完了します。
+  ブラウザと WebView の Cookie やログイン状態は共有されないため、ログイン後も
+  ブラウザでサイトを利用してください。自動検出されないログイン方式ではメニューの
+  「ブラウザで開く」を利用してください。
+
 ## 必要な設定
 
 ビルドは GitHub Actions 上で実行するため、ローカルへの Android Studio、

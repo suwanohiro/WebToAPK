@@ -11,6 +11,8 @@ import android.os.Message
 import android.util.Log
 import android.view.Gravity
 import android.view.ViewGroup
+import android.webkit.GeolocationPermissions
+import android.webkit.PermissionRequest
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -22,6 +24,7 @@ import android.widget.PopupMenu
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -35,6 +38,9 @@ class MainActivity : androidx.activity.ComponentActivity() {
     private val popups = mutableListOf<WebView>()
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var signInDialog: AlertDialog? = null
+    private val webPermissions = WebPermissionHandler(this)
+    private var chromeLaunchPending = false
+    private var pausedForChrome = false
 
     private val fileChooser = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -96,7 +102,11 @@ class MainActivity : androidx.activity.ComponentActivity() {
             }
         })
 
-        if (savedInstanceState == null || webView.restoreState(savedInstanceState) == null) {
+        val restored = savedInstanceState != null && webView.restoreState(savedInstanceState) != null
+        val openedChrome = savedInstanceState == null &&
+            getPreferences(MODE_PRIVATE).getBoolean("chrome_default", false) &&
+            openInChrome(BuildConfig.TARGET_URL)
+        if (!restored && !openedChrome) {
             webView.loadUrl(BuildConfig.TARGET_URL)
         }
     }
@@ -115,6 +125,7 @@ class MainActivity : androidx.activity.ComponentActivity() {
             allowContentAccess = true
             setSupportMultipleWindows(true)
             javaScriptCanOpenWindowsAutomatically = true
+            setGeolocationEnabled(true)
         }
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_AUTHENTICATION)) {
             WebSettingsCompat.setWebAuthenticationSupport(
@@ -140,7 +151,26 @@ class MainActivity : androidx.activity.ComponentActivity() {
                 handleNavigation(view, Uri.parse(url))
         }
 
+        val owner = this
         webChromeClient = object : WebChromeClient() {
+            override fun onPermissionRequest(request: PermissionRequest) {
+                webPermissions.requestMedia(owner, request)
+            }
+
+            override fun onPermissionRequestCanceled(request: PermissionRequest) {
+                webPermissions.cancel(request)
+            }
+
+            override fun onGeolocationPermissionsShowPrompt(
+                origin: String, callback: GeolocationPermissions.Callback
+            ) {
+                webPermissions.requestLocation(owner, origin, callback)
+            }
+
+            override fun onGeolocationPermissionsHidePrompt() {
+                webPermissions.cancelLocation(owner)
+            }
+
             override fun onCreateWindow(
                 view: WebView, isDialog: Boolean, isUserGesture: Boolean, resultMsg: Message
             ): Boolean {
@@ -217,6 +247,22 @@ class MainActivity : androidx.activity.ComponentActivity() {
                 openInBrowser(currentWebView().url)
                 true
             }
+            menu.add(R.string.open_in_chrome).setOnMenuItemClickListener {
+                openInChrome(currentWebView().url)
+                true
+            }
+            val preferences = getPreferences(MODE_PRIVATE)
+            menu.add(R.string.chrome_default).apply {
+                isCheckable = true
+                isChecked = preferences.getBoolean("chrome_default", false)
+                setOnMenuItemClickListener {
+                    val enabled = !isChecked
+                    if (!enabled || openInChrome(currentWebView().url)) {
+                        preferences.edit().putBoolean("chrome_default", enabled).apply()
+                    }
+                    true
+                }
+            }
             if (popups.isNotEmpty()) {
                 menu.add(R.string.close_window).setOnMenuItemClickListener {
                     closePopup(currentWebView())
@@ -241,10 +287,33 @@ class MainActivity : androidx.activity.ComponentActivity() {
         }
     }
 
+    private fun openInChrome(url: String?): Boolean {
+        val uri = Uri.parse(url ?: BuildConfig.TARGET_URL)
+        if ((!uri.scheme.equals("http", true) && !uri.scheme.equals("https", true)) ||
+            uri.host.isNullOrEmpty()
+        ) {
+            Toast.makeText(this, R.string.no_browser, Toast.LENGTH_LONG).show()
+            return false
+        }
+        return try {
+            val tab = CustomTabsIntent.Builder().setShowTitle(true).build()
+            tab.intent.setPackage("com.android.chrome")
+            tab.launchUrl(this, uri)
+            chromeLaunchPending = true
+            pausedForChrome = false
+            true
+        } catch (e: ActivityNotFoundException) {
+            Log.w("WebViewApp", "Google Chrome is unavailable", e)
+            Toast.makeText(this, R.string.chrome_unavailable, Toast.LENGTH_LONG).show()
+            false
+        }
+    }
+
     private fun currentWebView(): WebView = popups.lastOrNull() ?: webView
 
     private fun closePopup(popup: WebView) {
         if (popups.remove(popup)) {
+            webPermissions.close(popup)
             container.removeView(popup)
             popup.destroy()
         }
@@ -259,8 +328,23 @@ class MainActivity : androidx.activity.ComponentActivity() {
         super.onSaveInstanceState(outState)
     }
 
+    override fun onPause() {
+        super.onPause()
+        if (chromeLaunchPending) pausedForChrome = true
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (chromeLaunchPending && pausedForChrome) {
+            chromeLaunchPending = false
+            pausedForChrome = false
+            if (webView.url == null) webView.loadUrl(BuildConfig.TARGET_URL)
+        }
+    }
+
     override fun onDestroy() {
         signInDialog?.dismiss()
+        webPermissions.destroy()
         filePathCallback?.onReceiveValue(null)
         popups.toList().forEach { closePopup(it) }
         container.removeView(webView)

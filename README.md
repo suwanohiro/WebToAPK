@@ -30,6 +30,19 @@ Personal Access Token や GitHub API の応答は Service Worker のキャッシ
 
 - 画面右上のメニューボタンからページの再読み込み、ブラウザで開く操作ができます。
   サイトが別ウィンドウを開いた場合は、メニューまたは戻る操作で閉じられます。
+- WebView 内の HTTPS サイトがカメラ・マイク・位置情報を要求すると、要求元を表示して
+  確認し、続けて必要な Android 権限を要求します。許可しない場合はサイトに渡しません。
+  位置情報は端末側の位置情報設定にも依存します。
+- Android WebView は Chrome と同じ Web API をすべて提供していません。Web NFC や
+  Web Push 通知など Chrome 側の機能が必要な場合は、メニューの「Chrome 互換モードで開く」を
+  利用してください。メニューから次回以降の Chrome 互換モード起動も設定できます。
+  このモードはインストール済みの Google Chrome を Custom Tabs として開き、Chrome の
+  Cookie・権限・対応 API を使用します。Chrome が無効または未インストールの場合は開けません。
+  Chrome のツールバーが表示され、WebView のフルスクリーン設定は適用されません。
+  WebView と Chrome のログイン状態は共有されないため、Chrome 側でログインしてください。
+  利用できる API は Chrome と Android のバージョン、端末、サイトの HTTPS や権限設定に依存します。
+  画面共有の `getDisplayMedia()` は [MDN の互換性情報](https://developer.mozilla.org/docs/Web/API/MediaDevices/getDisplayMedia#browser_compatibility)
+  では Android 版 Chrome 自体が未対応のため、このモードでも使用できません。
 - パスキーは対応する Android System WebView と資格情報プロバイダ、および HTTPS のサイトが必要です。
   サイトの所有者はログインドメインの `https://<ドメイン>/.well-known/assetlinks.json` に、
   生成した APK のパッケージ名と署名証明書の SHA-256 指紋を登録してください。

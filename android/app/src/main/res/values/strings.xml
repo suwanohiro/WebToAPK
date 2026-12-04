@@ -10,4 +10,15 @@
     <string name="cancel">キャンセル</string>
     <string name="no_browser">ブラウザを開けませんでした。</string>
     <string name="no_app_for_link">このリンクを開けるアプリがありません。</string>
+    <string name="open_in_chrome">Chrome 互換モードで開く</string>
+    <string name="chrome_default">次回から Chrome 互換モードで起動</string>
+    <string name="chrome_unavailable">Google Chrome を開けません。Chrome がインストールされ、有効になっているか確認してください。</string>
+    <string name="permission_title">サイトからのアクセス要求</string>
+    <string name="permission_message">%1$s が %2$s へのアクセスを要求しています。許可しますか？</string>
+    <string name="permission_camera">カメラ</string>
+    <string name="permission_microphone">マイク</string>
+    <string name="permission_location">位置情報</string>
+    <string name="permission_allow">許可</string>
+    <string name="permission_deny">許可しない</string>
+    <string name="permission_unavailable">このサイトの権限要求には対応できません。</string>
 </resources>

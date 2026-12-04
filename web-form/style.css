@@ -30,7 +30,7 @@ legend { font-weight: 600; }
 .switch-row input { width: 44px; height: 24px; accent-color: #1a73e8; }
 .drop-zone { min-height: 150px; display: grid; place-items: center; border: 2px dashed #9aabc1; border-radius: 12px; background: #f8fafc; }
 .drop-zone.dragover { border-color: #1a73e8; background: #edf4ff; }
-#iconPreview { width: 128px; height: 128px; object-fit: cover; border-radius: 22px; box-shadow: 0 4px 14px #0002; }
+#iconPreview { width: 128px; height: 128px; object-fit: cover; border-radius: 22px; background-color: #1a73e8; box-shadow: 0 4px 14px #0002; }
 .hint { color: #59677a; }
 .error { min-height: 20px; color: #b42318; }
 #submitButton { width: 100%; border: 0; border-radius: 10px; padding: 14px; background: #1a73e8; color: white; font-weight: 700; font-size: 16px; cursor: pointer; }

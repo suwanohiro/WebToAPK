@@ -1,4 +1,4 @@
-const CACHE_NAME = "webtoapk-shell-v5";
+const CACHE_NAME = "webtoapk-shell-2026.12.05.1";
 const APP_ROOT = self.registration.scope;
 const APP_URLS = [
   "./",

@@ -22,6 +22,7 @@
 **Settings → Pages** で `main` ブランチの `/(root)` を公開元に設定します。公開URLのルートにある
 `index.html` が `/web-form/` へ転送するため、リポジトリの Pages URL を開くだけでフォームが表示されます。
 フォームはPWA対応で、HTTPSで開くとインストール可能になり、フォーム本体はオフラインでも起動できます。
+更新時は管理ページ上部のバージョンと `web-form/service-worker.js` のキャッシュ名を更新します。
 Personal Access Token や GitHub API の応答は Service Worker のキャッシュ対象外です。Personal Access Token は
 ブラウザに保存しないことを推奨します。
 画像を選択した場合はそれを優先して WebP 圧縮し、Actions 上で Android 用 PNG に変換します。

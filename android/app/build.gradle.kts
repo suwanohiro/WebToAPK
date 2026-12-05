@@ -4,7 +4,7 @@ plugins {
 }
 
 fun booleanOption(name: String): Boolean {
-    val value = providers.gradleProperty(name).orElse("true").get()
+    val value = providers.gradleProperty(name).orElse("false").get()
     require(value == "true" || value == "false") { "$name must be true or false" }
     return value == "true"
 }

@@ -16,7 +16,6 @@ on:
       target_url:
         description: "接続先URL"
         required: true
-        default: "https://example.com"
         type: string
       fullscreen:
         description: "フルスクリーン起動の有無"
@@ -39,17 +38,17 @@ on:
       enable_camera:
         description: "WebView 内のカメラを有効化"
         required: true
-        default: true
+        default: false
         type: boolean
       enable_microphone:
         description: "WebView 内のマイクを有効化"
         required: true
-        default: true
+        default: false
         type: boolean
       enable_location:
         description: "WebView 内の位置情報を有効化"
         required: true
-        default: true
+        default: false
         type: boolean
 
 permissions:

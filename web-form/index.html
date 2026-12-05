@@ -58,7 +58,7 @@
       <p class="hint">ページ情報を読み取れない場合、プレビューは /favicon.ico を試します。Actions でもページのアイコンを検索します。</p>
 
       <label>接続先 URL
-        <input id="targetUrl" type="text" value="https://example.com" required>
+        <input id="targetUrl" type="text" placeholder="https://example.com" required>
       </label>
       <p id="urlError" class="error" aria-live="polite"></p>
 
@@ -80,11 +80,11 @@
         Chrome のインストールが必要で、ツールバーが表示されます。</p>
       <fieldset>
         <legend>WebView 内で利用する追加機能</legend>
-        <label class="check"><input id="enableCamera" type="checkbox" checked> カメラ</label>
-        <label class="check"><input id="enableMicrophone" type="checkbox" checked> マイク</label>
-        <label class="check"><input id="enableLocation" type="checkbox" checked> 位置情報</label>
+        <label class="check"><input id="enableCamera" type="checkbox"> カメラ</label>
+        <label class="check"><input id="enableMicrophone" type="checkbox"> マイク</label>
+        <label class="check"><input id="enableLocation" type="checkbox"> 位置情報</label>
       </fieldset>
-      <p class="hint">不要な機能はチェックを外すと、その Android 権限と使用しないコードが除外されます。
+      <p class="hint">必要な機能だけチェックしてください。選択しない機能の Android 権限と使用しないコードは除外されます。
         Chrome のサイト権限は Chrome 側で管理され、この設定は適用されません。
         WebView 内のネイティブ NFC・Web Push・画面共有は未対応です。</p>
     </section>
